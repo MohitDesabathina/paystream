@@ -1,0 +1,1 @@
+Synthetic data only. External Temurin GPLv2 with Classpath Exception, PostgreSQL PostgreSQL License, pgJDBC BSD-2-Clause, Spring Boot, Kafka and Maven Apache-2.0. Source ZIP excludes dependencies and data. See artifacts.lock and evidence/osv.csv for exact artifacts and unresolved advisories. Review transitive notices and outstanding build findings before binary redistribution.
