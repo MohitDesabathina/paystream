@@ -44,7 +44,17 @@ class BusBatchTest {
         assertEquals(original,Bus.pending(payments));
     }
 
-    
+    @Test void laterCommitCannotBeAcknowledgedByEarlierSnapshot(){
+        enqueue(1,1);
+        var first=Bus.pending(payments);
+        enqueue(1,2);
+        assertEquals(2,Bus.acknowledge(payments,first));
+        var second=Bus.pending(payments);
+        assertEquals(2,second.size());
+        assertTrue(Collections.disjoint(first,second));
+        assertThrows(IllegalStateException.class,()->Bus.acknowledge(payments,first));
+        assertEquals(second,Bus.pending(payments));
+    }
 
     
 }
