@@ -56,5 +56,35 @@ class BusBatchTest {
         assertEquals(second,Bus.pending(payments));
     }
 
-    
+    @Test @EnabledIfSystemProperty(named="full",matches="true")
+    void batchAndRetry()throws Exception{
+        try(var bus=new Bus()){
+            enqueue(1,1);
+            assertEquals(2,bus.flush(payments));
+            enqueue(50,10);
+            long start=System.nanoTime();
+            for(var row:Bus.pending(payments)){
+                bus.producer.send(row.wire()).get(10,TimeUnit.SECONDS);
+                payments.db.update("UPDATE outbox SET sent=true WHERE seq=?",row.seq());
+            }
+            long sequential=System.nanoTime()-start;
+            enqueue(51,100);
+            start=System.nanoTime();
+            assertEquals(100,bus.flush(payments));
+            long batched=System.nanoTime()-start;
+            System.out.printf(Locale.ROOT,"Kafka 100 events sequential=%.3f ms batched=%.3f ms%n",sequential/1e6,batched/1e6);
+            var backlog=Bus.pending(payments);
+            assertEquals(2,backlog.size());
+
+            // Broker receives both writes, then the acknowledgement transaction fails.
+            payments.db.execute("ALTER TABLE outbox ADD CONSTRAINT fail_ack CHECK (NOT sent OR seq<>"+
+                    backlog.getLast().seq()+")");
+            assertThrows(org.springframework.dao.DataIntegrityViolationException.class,()->bus.flush(payments));
+            assertEquals(backlog,Bus.pending(payments));
+            payments.db.execute("ALTER TABLE outbox DROP CONSTRAINT fail_ack");
+            assertEquals(2,bus.flush(payments));
+            assertEquals(0,bus.flush(payments));
+            assertEquals(102,payments.db.queryForObject("SELECT count(*) FROM ledger",Integer.class));
+        }
+    }
 }
