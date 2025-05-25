@@ -33,7 +33,15 @@ class LedgerTest {
         assertThrows(Conflict.class,()->p.charge(new Charge(c.key(),"shop-2",5000,DUPLICATE)));
         assertThrows(IllegalArgumentException.class,()->new Charge(c.key(),"shop-1",0,TIMEOUT));
     }
-    
+    @Test void routing(){
+        assertEquals("North > South",p.charge(request(TIMEOUT)).get("route"));
+        assertEquals("DECLINED",p.charge(request(DECLINE)).get("state"));
+        var c=request(UNCERTAIN);
+        assertEquals("PENDING",p.charge(c).get("state"));
+        assertEquals(1,p.reconcile(p.export("acquirer"),p.export("bank")).size());
+        p.callback(c.key());
+        assertTrue(p.reconcile(p.export("acquirer"),p.export("bank")).isEmpty());
+    }
     
     
     
