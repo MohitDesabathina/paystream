@@ -42,7 +42,11 @@ class LedgerTest {
         p.callback(c.key());
         assertTrue(p.reconcile(p.export("acquirer"),p.export("bank")).isEmpty());
     }
-    
+    @Test void held(){
+        for(int i=0;i<5;i++)p.charge(request(APPROVE));
+        assertEquals("VELOCITY",p.charge(request(APPROVE)).get("route"));
+        assertEquals("AMOUNT",p.charge(new Charge(UUID.randomUUID(),"shop-2",500001,APPROVE)).get("route"));
+    }
     
     
     
