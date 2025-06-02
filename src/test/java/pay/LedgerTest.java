@@ -47,7 +47,21 @@ class LedgerTest {
         assertEquals("VELOCITY",p.charge(request(APPROVE)).get("route"));
         assertEquals("AMOUNT",p.charge(new Charge(UUID.randomUUID(),"shop-2",500001,APPROVE)).get("route"));
     }
-    
+    @Test void race()throws Exception{
+        var c=request(APPROVE);p.charge(c);
+        try(var pool=Executors.newFixedThreadPool(4)){
+            List<Future<Boolean>> results=new ArrayList<>();
+            for(int i=0;i<6;i++)results.add(pool.submit(()->{
+                try{p.refund(c.key(),new Refund(UUID.randomUUID(),3000));return true;}
+                catch(Conflict e){return false;}
+            }));
+            int count=0;for(var f:results)if(f.get())count++;
+            assertEquals(1,count);
+        }
+        var r=new Refund(UUID.randomUUID(),2000);
+        assertEquals("REFUNDED",p.refund(c.key(),r).get("state"));
+        assertEquals(5000L,p.refund(c.key(),r).get("refunded"));
+    }
     
     
     
