@@ -62,7 +62,14 @@ class LedgerTest {
         assertEquals("REFUNDED",p.refund(c.key(),r).get("state"));
         assertEquals(5000L,p.refund(c.key(),r).get("refunded"));
     }
-    
+    @Test void files(){
+        var c=request(APPROVE);p.charge(c);
+        var a=p.export("acquirer");
+        for(String bad:List.of(a+a.substring(a.indexOf('\n')+1),a.replace(",5000",",4900"),
+                "operation,cents\n",a+UUID.randomUUID()+",1\n"))
+            assertEquals(1,p.reconcile(a,bad).size());
+        assertThrows(IllegalArgumentException.class,()->p.reconcile("bad",a));
+    }
     
     
     
