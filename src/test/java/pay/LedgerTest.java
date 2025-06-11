@@ -70,7 +70,13 @@ class LedgerTest {
             assertEquals(1,p.reconcile(a,bad).size());
         assertThrows(IllegalArgumentException.class,()->p.reconcile("bad",a));
     }
-    
+    @Test void rollback(){
+        p.db.execute("ALTER TABLE bank ADD CONSTRAINT fault CHECK(false)");
+        try{assertThrows(org.springframework.dao.DataIntegrityViolationException.class,()->p.charge(request(APPROVE)));}
+        finally{p.db.execute("ALTER TABLE bank DROP CONSTRAINT fault");}
+        for(var table:List.of("payments","acquirer","bank","ledger","outbox"))
+            assertEquals(0,p.db.queryForObject("SELECT count(*) FROM "+table,Integer.class));
+    }
     
     
     
