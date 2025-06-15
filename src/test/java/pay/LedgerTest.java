@@ -77,7 +77,11 @@ class LedgerTest {
         for(var table:List.of("payments","acquirer","bank","ledger","outbox"))
             assertEquals(0,p.db.queryForObject("SELECT count(*) FROM "+table,Integer.class));
     }
-    
+    @Test void reopen()throws Exception{
+        var c=request(APPROVE);p.charge(c);
+        pg.close();open();
+        assertEquals("CAPTURED",p.find(c.key()).get("state"));
+    }
     
     
 }
