@@ -82,6 +82,19 @@ class LedgerTest {
         pg.close();open();
         assertEquals("CAPTURED",p.find(c.key()).get("state"));
     }
-    
+    @Test @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="full",matches="true")
+    void events()throws Exception{
+        var c=request(APPROVE);p.charge(c);
+        try(var bus=new Bus();var consumer=new KafkaConsumer<String,String>(Map.of(
+               "bootstrap.servers",bus.broker.getBrokersAsString(),"group.id","audit","auto.offset.reset","earliest"),
+               new StringDeserializer(),new StringDeserializer())){
+            consumer.subscribe(List.of(Bus.TOPIC));
+            assertEquals(2,bus.flush(p)); assertEquals(0,bus.flush(p));
+            List<String> states=new ArrayList<>();
+            for(int i=0;i<15&&states.size()<2;i++)
+                for(var rec:consumer.poll(Duration.ofSeconds(1)))states.add(rec.value().split(" ")[1]);
+            assertEquals(List.of("PENDING","CAPTURED"),states);
+        }
+    }
     
 }
