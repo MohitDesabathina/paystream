@@ -96,5 +96,26 @@ class LedgerTest {
             assertEquals(List.of("PENDING","CAPTURED"),states);
         }
     }
-    
+    @Test @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="full",matches="true")
+    void benchmark()throws Exception{
+        p.db.execute("""
+           INSERT INTO payments(id,merchant,cents,scenario,state,route)
+           SELECT gen_random_uuid(),'shop-'||(i%100+1),i+10,'APPROVE','CAPTURED','North'
+           FROM generate_series(1,5000)i;
+           INSERT INTO ledger SELECT id,id,cents FROM payments;
+           INSERT INTO bank SELECT op,cents FROM ledger;
+           INSERT INTO acquirer SELECT op,cents FROM ledger
+           """);
+        var a=p.export("acquirer");var b=p.export("bank");
+        var raw=new ArrayList<String>();
+        raw.add("reconcile_ns");
+        for(int i=0;i<55;i++){
+            long start=System.nanoTime();
+            var diff=p.reconcile(a,b);
+            long taken=System.nanoTime()-start;
+            assertTrue(diff.isEmpty());
+            if(i>=5)raw.add(Long.toString(taken));
+        }
+        Files.write(Path.of("target","latency.csv"),raw);
+    }
 }
