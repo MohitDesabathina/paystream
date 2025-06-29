@@ -1,0 +1,54 @@
+package pay;
+
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.*;
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static pay.Payments.*;
+import static pay.Payments.Decision.*;
+import static pay.Payments.Scenario.*;
+
+class ReviewTest {
+    static Payments p;
+    static EmbeddedPostgres pg;
+
+    @BeforeAll static void start() throws Exception {
+        pg=Database.open(Files.createTempDirectory(Path.of("target"),"review").toAbsolutePath());
+        p=new Payments(pg.getPostgresDatabase());
+    }
+    @AfterAll static void stop() throws Exception {pg.close();}
+    @BeforeEach void reset(){p.db.execute("TRUNCATE ledger,payments,outbox,bank,acquirer");}
+
+    UUID held(Scenario scenario){
+        var id=UUID.randomUUID();
+        assertEquals("HELD",p.charge(new Charge(id,"shop-42",600000,scenario)).get("state"));
+        return id;
+    }
+    Review decision(Decision action){return new Review(UUID.randomUUID(),action,"Synthetic test",0L);}
+    Map<?,?> summary(){return (Map<?,?>)p.snapshot("Online",0,1,"","").get("summary");}
+
+    @Test void replayAfterRefundAndPendingCallback(){
+        var id=held(UNCERTAIN);
+        var review=decision(RELEASE);
+        assertEquals("PENDING",p.review(id,review).get("state"));
+        assertEquals(1L,summary().get("mismatches"));
+        assertEquals("North",p.find(id).get("route"));
+        assertThrows(Conflict.class,()->p.refund(id,new Refund(UUID.randomUUID(),1)));
+        assertEquals("CAPTURED",p.callback(id).get("state"));
+        assertThrows(Conflict.class,()->p.refund(id,new Refund(UUID.randomUUID(),1,1L)));
+        var refund=new Refund(UUID.randomUUID(),200,2L);
+        p.refund(id,refund);
+        assertEquals(200L,p.refund(id,refund).get("refunded"));
+        assertEquals("PARTIAL",p.review(id,review).get("state"));
+        assertThrows(Conflict.class,()->p.refund(id,new Refund(review.key(),1)));
+        assertThrows(Conflict.class,()->p.review(id,new Review(review.key(),RELEASE,"Changed reason",0L)));
+        assertEquals(true,summary().get("reconciled"));
+        assertEquals(List.of("HELD","RELEASED","PENDING","CAPTURED","PARTIAL"),
+                p.db.queryForList("SELECT state FROM outbox ORDER BY seq",String.class));
+    }
+    
+    
+    
+}
