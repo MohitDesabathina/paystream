@@ -48,7 +48,21 @@ class ReviewTest {
         assertEquals(List.of("HELD","RELEASED","PENDING","CAPTURED","PARTIAL"),
                 p.db.queryForList("SELECT state FROM outbox ORDER BY seq",String.class));
     }
-    
+    @Test void decisionsAndOriginalScenarios(){
+        var id=held(APPROVE);
+        assertThrows(IllegalArgumentException.class,()->new Review(UUID.randomUUID(),RELEASE,"  ",0L));
+        assertThrows(Conflict.class,()->p.review(id,new Review(UUID.randomUUID(),RELEASE,"Stale",1L)));
+        var reject=decision(REJECT);
+        assertEquals("REJECTED",p.review(id,reject).get("state"));
+        assertEquals("REJECTED",p.callback(id).get("state"));
+        assertThrows(Conflict.class,()->p.review(id,decision(RELEASE)));
+        var next=held(DECLINE);
+        assertThrows(Conflict.class,()->p.review(next,reject));
+        assertEquals("DECLINED",p.review(next,decision(RELEASE)).get("state"));
+        assertEquals("North > South",p.review(held(TIMEOUT),decision(RELEASE)).get("route"));
+        assertEquals("CAPTURED",p.review(held(DUPLICATE),decision(RELEASE)).get("state"));
+        assertEquals(2L,summary().get("operations"));
+    }
     
     
 }
