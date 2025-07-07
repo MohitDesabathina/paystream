@@ -63,6 +63,20 @@ class ReviewTest {
         assertEquals("CAPTURED",p.review(held(DUPLICATE),decision(RELEASE)).get("state"));
         assertEquals(2L,summary().get("operations"));
     }
-    
+    @Test void concurrentReviewsCommitOneDecision()throws Exception{
+        var id=held(APPROVE);
+        try(var pool=Executors.newFixedThreadPool(2)){
+            var tasks=new ArrayList<Future<Boolean>>();
+            for(var action:Decision.values())tasks.add(pool.submit(()->{
+                try{p.review(id,decision(action));return true;}
+                catch(Conflict expected){return false;}
+            }));
+            assertNotEquals(tasks.get(0).get(),tasks.get(1).get());
+        }
+        var row=p.find(id);
+        assertNotNull(row.get("reviewed_at"));
+        assertEquals("AMOUNT",row.get("hold_rule"));
+        assertEquals(row.get("decision").equals("RELEASE")?1L:0L,summary().get("operations"));
+    }
     
 }
