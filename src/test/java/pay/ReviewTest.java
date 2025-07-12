@@ -78,5 +78,24 @@ class ReviewTest {
         assertEquals("AMOUNT",row.get("hold_rule"));
         assertEquals(row.get("decision").equals("RELEASE")?1L:0L,summary().get("operations"));
     }
-    
+    @Test void uncappedSummaryAndEqualNetMismatches(){
+        p.db.execute("""
+            INSERT INTO payments(id,merchant,cents,scenario,state,route)
+            SELECT gen_random_uuid(),'shop-87',100,'APPROVE','CAPTURED','North'
+            FROM generate_series(1,105);
+            INSERT INTO ledger SELECT id,id,cents FROM payments;
+            INSERT INTO bank SELECT op,cents FROM ledger;
+            INSERT INTO acquirer SELECT op,cents FROM ledger
+            """);
+        var page=p.snapshot("Online",100,50,"CAPTURED","SHOP-87");
+        assertEquals(105L,page.get("total"));
+        assertEquals(5,((List<?>)page.get("items")).size());
+        assertEquals(105L,summary().get("operations"));
+        String file=p.export("bank");
+        var result=p.settlement(file,file.replaceFirst(",100",",90").replaceFirst(",100",",110"));
+        assertEquals(result.ledgerNet(),result.bankNet());
+        assertEquals(103,result.matched());
+        assertEquals(2,result.differences().size());
+        assertThrows(IllegalArgumentException.class,()->p.snapshot("Online",0,101,"",""));
+    }
 }
