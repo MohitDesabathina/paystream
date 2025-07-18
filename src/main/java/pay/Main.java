@@ -76,7 +76,10 @@ class Console {
     }
     private static final tools.jackson.databind.json.JsonMapper JSON=tools.jackson.databind.json.JsonMapper.builder()
             .enable(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
-    
+    @PostMapping(value="/{id}/review",headers="X-Lab=local")
+    Map<String,Object> review(@PathVariable UUID id,@RequestBody Map<String,Object> request){
+        return p.review(id,decode(request,Payments.Review.class));
+    }
     
     
     
