@@ -80,7 +80,8 @@ class Console {
     Map<String,Object> review(@PathVariable UUID id,@RequestBody Map<String,Object> request){
         return p.review(id,decode(request,Payments.Review.class));
     }
-    
+    @PostMapping(value="/charge",headers="X-Lab=local")
+    Map<String,Object> charge(@RequestBody Map<String,Object> request){return p.charge(decode(request,Payments.Charge.class));}
     
     
     
