@@ -82,7 +82,8 @@ class Console {
     }
     @PostMapping(value="/charge",headers="X-Lab=local")
     Map<String,Object> charge(@RequestBody Map<String,Object> request){return p.charge(decode(request,Payments.Charge.class));}
-    
+    @PostMapping(value="/{id}/refund",headers="X-Lab=local")
+    Map<String,Object> refund(@PathVariable UUID id,@RequestBody Map<String,Object> request){return p.refund(id,decode(request,Payments.Refund.class));}
     
     
     record Settlement(String acquirer,String bank){}
