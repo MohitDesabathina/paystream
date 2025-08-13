@@ -86,7 +86,11 @@ class Console {
     Map<String,Object> refund(@PathVariable UUID id,@RequestBody Map<String,Object> request){return p.refund(id,decode(request,Payments.Refund.class));}
     @PostMapping(value="/{id}/callback",headers="X-Lab=local")
     Map<String,Object> callback(@PathVariable UUID id){return p.callback(id);}
-    
+    @GetMapping(value="/files/{name}",produces="text/csv")
+    ResponseEntity<String> file(@PathVariable String name){
+        String csv=p.export(name);
+        return ResponseEntity.ok().header("Content-Disposition","attachment; filename="+name+".csv").body(csv);
+    }
     record Settlement(String acquirer,String bank){}
     
     
