@@ -92,7 +92,8 @@ class Console {
         return ResponseEntity.ok().header("Content-Disposition","attachment; filename="+name+".csv").body(csv);
     }
     record Settlement(String acquirer,String bank){}
-    
+    @PostMapping(value="/compare",headers="X-Lab=local")
+    List<Payments.Difference> compare(@RequestBody Settlement pair){return p.reconcile(pair.acquirer(),pair.bank());}
     
     @ExceptionHandler(Payments.Conflict.class) @ResponseStatus(HttpStatus.CONFLICT) void conflict(){}
     @ExceptionHandler({IllegalArgumentException.class,tools.jackson.core.JacksonException.class}) @ResponseStatus(HttpStatus.BAD_REQUEST) void invalid(){}
