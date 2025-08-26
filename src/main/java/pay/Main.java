@@ -94,7 +94,8 @@ class Console {
     record Settlement(String acquirer,String bank){}
     @PostMapping(value="/compare",headers="X-Lab=local")
     List<Payments.Difference> compare(@RequestBody Settlement pair){return p.reconcile(pair.acquirer(),pair.bank());}
-    
+    @PostMapping(value="/settlement",headers="X-Lab=local")
+    Payments.Settlement settlement(@RequestBody Settlement pair){return p.settlement(pair.acquirer(),pair.bank());}
     @ExceptionHandler(Payments.Conflict.class) @ResponseStatus(HttpStatus.CONFLICT) void conflict(){}
     @ExceptionHandler({IllegalArgumentException.class,tools.jackson.core.JacksonException.class}) @ResponseStatus(HttpStatus.BAD_REQUEST) void invalid(){}
     @ExceptionHandler(org.springframework.dao.DataAccessException.class) @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE) void failed(){}
