@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PayStream · Payment simulator</title>
+<link rel="stylesheet" href="/payments.css"><script defer src="/payments.js"></script>
+</head><body><main>
+<header><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M6 13h20l-5-5M28 21H8l5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>PayStream</div>
+<div class="group"><small id="health">Connecting…</small><button id="theme">Dark mode</button></div></header>
+<div class="row intro"><div><h1>Payment simulator</h1><p>Local test merchants · USD · No card data or real funds</p></div><strong id="net">Loading balances…</strong></div>
+<div id="stats"></div>
+<div class="layout"><aside>
+<section><form id="create"><h2>Simulate payment</h2>
+<label>Merchant<input name="merchant" value="shop-1" required pattern="shop-[1-9][0-9]{0,3}" title="shop-1 through shop-9999"></label>
+<label>Amount (cents)<input type="number" name="cents" required min="1" max="100000000" value="2500"></label>
+<label>Acquirer response<select name="scenario"><option>APPROVE<option>DECLINE<option>TIMEOUT<option>DUPLICATE<option>UNCERTAIN</select></label>
+<button class="primary">Submit payment</button>
+<p role="status" id="notice"></p></form>
+<div id="recovery" hidden><p class="warning" id="attempt"></p><button id="retry">Retry same request</button></div>
+<p>Amounts above $5,000 or more than five payments per merchant in a minute need review.</p>
+<details><summary>Test responses</summary><p>TIMEOUT tries a fallback route. DUPLICATE delivers capture twice. UNCERTAIN leaves a missing callback. Compare records before and after resolving it.</p></details></section>
+<section><h2>Settlement exposure</h2><dl id="balances"></dl><p id="exposure"></p></section>
+</aside><article>
+<section><div class="row"><h2>Payment activity</h2><button id="export" disabled>Export page CSV</button></div>
+<div class="filters">
+<label>Find payment<input type="search" id="q" placeholder="Merchant or payment ID" maxlength="64"></label>
+<label>State<select id="state"><option value="">All states</option><option>HELD<option>PENDING<option>CAPTURED<option>PARTIAL<option>REFUNDED<option>DECLINED<option>REJECTED</select></label></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Payment activity"><table>
+<thead><tr><th>Merchant<th>Amount<th>State<th>Route<th>Refunded<th>Action</thead><tbody id="payments"></tbody></table></div>
+<p id="empty">Loading activity…</p>
+<div class="row pager"><small id="count" role="status"></small><div class="group"><button id="prev" disabled>Previous</button><button id="next" disabled>Next</button></div></div>
+</section>
+<section><div class="row"><h2>Three-way reconciliation</h2><div class="group"><a href="/api/files/ledger" download="ledger.csv">Ledger CSV</a><a href="/api/files/acquirer" download="acquirer.csv">Acquirer CSV</a><a href="/api/files/bank" download="bank.csv">Bank CSV</a></div></div>
+<p>Compare current records or supply both lab files (8 MB each). Pause submissions during comparison.</p>
+<div class="filters files"><label>Acquirer<input type="file" id="acq" accept=".csv"></label><label>Bank<input type="file" id="bank" accept=".csv"></label></div>
+<div class="group"><button id="compare">Compare records</button><button id="exceptions" hidden>Export exceptions CSV</button></div>
+<p id="differences" role="status"></p><div id="results"></div></section>
+</article></div>
+<dialog id="action" aria-labelledby="title">
+<form id="operation"><h2 id="title"></h2><p id="detail"></p>
+<label id="refundField">Refund amount (cents)<input id="refundCents" type="number" min="1" required></label>
+<div id="reviewFields"><label>Decision<select id="decision" required><option value="">Choose a decision</option><option>RELEASE<option>REJECT</select></label>
+<label>Review reason<input id="reason" required minlength="3" maxlength="160" pattern=".*\S.{1,}\S.*" title="Enter at least three characters after trimming spaces"></label>
+<p>Release runs the selected acquirer response. Reject closes the payment without capture. Decisions are final.</p></div>
+<div class="group"><button type="button" id="cancel">Cancel</button><button id="confirm">Confirm</button></div></form></dialog>
+</main></body></html>
