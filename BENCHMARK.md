@@ -1,0 +1,2 @@
+# Three-way reconciliation
+Windows 11, Intel Core i5-12500T, Temurin 21.0.13.1+2. mvnw.cmd -q -Dfull=true verify. LedgerTest.benchmark inserts 5,000 captures across 100 synthetic merchants. It compares the ledger to two previously exported matching files. Timing includes fresh PostgreSQL ledger export, parsing and comparison. Excludes HTTP and browser file selection. Five warmups then 50 samples. Nearest-rank p50 91.9257 ms, p95 119.7567 ms, p99 197.4566 ms. Raw ns in evidence/latency.csv. Small mismatch cases tested separately.
