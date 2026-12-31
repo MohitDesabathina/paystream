@@ -1,4 +1,9 @@
 # PayStream
+
+Simulate charges, delayed callbacks and partial refunds against a PostgreSQL ledger. Reconcile the ledger with synthetic acquirer and bank files to locate missing or inconsistent postings.
+
+[Implementation](src/main/java/pay/Payments.java) · [Tests](src/test/java/pay/ReviewTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md)
+
 Synthetic payments only. No customer details, actual money, real payment gateway or PCI assurance. Local single-user simulator with unauthenticated embedded services. Use a trusted machine.
 
 Set JAVA_HOME to Temurin 21.0.13.1+2. Run setup.bat then run.bat. Open the Tomcat loopback port and stop with Ctrl+C. For offline setup restore .runtime/m.zip and locked .runtime/repo files before setup.bat offline. verify.bat fast checks PostgreSQL, verify.bat full adds Kafka and reconciliation benchmark. PowerShell 7 and Edge for pwsh -File release.ps1. On macOS use sh setup.sh, sh run.sh and sh verify.sh fast or full. Mac not runtime-verified. Native Apple silicon and Docker mode pending.
@@ -9,3 +14,7 @@ CSV exports have columns operation,cents with canonical UUID and signed integer.
 
 ## Held payment review
 In this synthetic simulator, filter HELD rows and review the rule before choosing RELEASE or REJECT. POST /api/{id}/review takes key, reason, decision and expectedVersion. A release may still be pending or declined. Refunds accept expectedVersion. Retry uncertain requests with the same UUID. POST /api/settlement compares acquirer and bank CSV with ledger operations. Equal net totals alone cannot establish a match.
+
+## Project history
+
+Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.
