@@ -5,4 +5,4 @@ Probe exit 0 two launches 17.408 and 11.878s net 5811 cents with 5 payments. Ins
 ## VERIFYING | independent audit pending
 pwsh -File release.ps1 exit 0 .release/72fd1ad. setup.bat offline 19.140s 823 verified, fast 29.573s 7 passed 2 skipped, full 39.516s 9 passed, launcher 30.563s both launches and repeated key verified. All exit 0. node ../../.tools-reverse/keyboard34.cjs exit 0 keyboard charge and focus checks. Windows AccessDeniedException during Kafka checkpoint deletion recurred, no loss of PostgreSQL state. No cleanup attempted.
 Audit source-1.zip SHA256 19107522BD332E5CC11BC3DFB40066ADFAE1828F9188623A5210D82C27A24D05 identical second build. Manifest SHA256 7D6CFED419E5DAFF073B39B3E439A09D81F1ED7CA4B616DAE2CA25C2FDF8F5FA unchanged. Only this log appended since packaging. Review shutdown, dependency findings and pending Docker, corruption and Mac checks.
-Agent 2 local iteration · See ../../reports/agent-2/34.md for current results. Original ZIPs and TRANSFER.sha256 predate this work.
+The original ZIPs and TRANSFER.sha256 predate these changes.
