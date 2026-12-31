@@ -1,4 +1,14 @@
-> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+# Development notes
+
+GitHub records December 30, 2026 (UTC) as the creation date of this repository. Earlier commit dates include reconstructed milestones and cannot establish the original development timeline. For example, the [version of SPEC.md recorded on 2025-02-07](https://github.com/MohitDesabathina/paystream/blob/5364384f4223faa8e681abb15216ec09b30b336d/SPEC.md) contains a reference to 2026-12-29.
+
+Earlier work logs refer to “Agent 2.” The [documentation change](https://github.com/MohitDesabathina/paystream/commit/c496f0f54701487ae56b770efb1c736b72be945c) preserves the original wording in its diff. That label does not identify the author of individual code changes.
+
+OpenAI Codex assisted with documentation and CI configuration. See the [workflow](.github/workflows/ci.yml) for the checks it runs and [GitHub Actions](https://github.com/MohitDesabathina/paystream/actions/workflows/ci.yml) for results by commit. The [benchmark notes](BENCHMARK.md) describe the available measurements.
+
+## Historical log
+
+The entries below retain the original build notes. Pending tasks, local paths and packaging results reflect those runs. Some referenced files are outside this repository. Follow the [README](README.md) for current instructions.
 
 # IMPLEMENTING | New app. Scope and acceptance criteria recorded. Next initialize embedded services.
 Maven -Dfull=true test exit 0 8/8 in 53.319s. Kafka consumer received 2 ordered events. Kafka testkit cleanup AccessDeniedException on checkpoint retained in evidence/ledger.log. Next packaged startup.

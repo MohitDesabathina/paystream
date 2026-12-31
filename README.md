@@ -2,7 +2,11 @@
 
 Simulate charges, delayed callbacks and partial refunds against a PostgreSQL ledger. Reconcile the ledger with synthetic acquirer and bank files to locate missing or inconsistent postings.
 
-[Implementation](src/main/java/pay/Payments.java) · [Tests](src/test/java/pay/ReviewTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md)
+[Implementation](src/main/java/pay/Payments.java) · [Tests](src/test/java/pay/ReviewTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md) · [CI runs](https://github.com/MohitDesabathina/paystream/actions/workflows/ci.yml)
+
+[Regression test](https://github.com/MohitDesabathina/paystream/blob/5c43f60220d4b79933b093b64ad29eca4e0cc540/src/test/java/pay/ReviewTest.java#L66) · Race two reviews of the same payment and check that only one decision commits.
+
+> **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
 Synthetic payments only. No customer details, actual money, real payment gateway or PCI assurance. Local single-user simulator with unauthenticated embedded services. Use a trusted machine.
 
@@ -14,7 +18,3 @@ CSV exports have columns operation,cents with canonical UUID and signed integer.
 
 ## Held payment review
 In this synthetic simulator, filter HELD rows and review the rule before choosing RELEASE or REJECT. POST /api/{id}/review takes key, reason, decision and expectedVersion. A release may still be pending or declined. Refunds accept expectedVersion. Retry uncertain requests with the same UUID. POST /api/settlement compares acquirer and bank CSV with ledger operations. Equal net totals alone cannot establish a match.
-
-## Project history
-
-Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.
