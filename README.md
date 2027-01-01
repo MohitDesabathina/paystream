@@ -4,7 +4,7 @@ Simulate charges, delayed callbacks and partial refunds against a PostgreSQL led
 
 [Implementation](src/main/java/pay/Payments.java) · [Tests](src/test/java/pay/ReviewTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md) · [CI runs](https://github.com/MohitDesabathina/paystream/actions/workflows/ci.yml)
 
-[Regression test](https://github.com/MohitDesabathina/paystream/blob/5c43f60220d4b79933b093b64ad29eca4e0cc540/src/test/java/pay/ReviewTest.java#L66) · Race two reviews of the same payment and check that only one decision commits.
+[Regression test](https://github.com/MohitDesabathina/paystream/blob/5c43f60220d4b79933b093b64ad29eca4e0cc540/src/test/java/pay/ReviewTest.java#L66) · The test submits release and rejection decisions for one payment to a two-thread pool. One succeeds and the other reports a conflict.
 
 > **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
